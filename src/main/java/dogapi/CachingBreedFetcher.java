@@ -14,15 +14,29 @@ import java.util.*;
  */
 public class CachingBreedFetcher implements BreedFetcher {
     // TODO Task 2: Complete this class
+    private final BreedFetcher delegate;
+    private final Map<String, List<String>> cache = new HashMap<>();
     private int callsMade = 0;
-    public CachingBreedFetcher(BreedFetcher fetcher) {
 
+    public CachingBreedFetcher(BreedFetcher fetcher, BreedFetcher delegate) {
+
+        this.delegate = Objects.requireNonNull(fetcher);
     }
 
     @Override
-    public List<String> getSubBreeds(String breed) {
-        // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
+        if (breed == null) throw new IllegalArgumentException("breed is null");
+        String key = breed.trim().toLowerCase(Locale.ROOT);
+
+        List<String> cached = cache.get(key);
+        if (cached != null) return cached;
+
+        callsMade++; // only when delegating
+        List<String> fresh = delegate.getSubBreeds(breed);
+        // store an unmodifiable copy to avoid accidental mutation
+        List<String> immutable = Collections.unmodifiableList(new ArrayList<>(fresh));
+        cache.put(key, immutable);
+        return immutable;
     }
 
     public int getCallsMade() {
