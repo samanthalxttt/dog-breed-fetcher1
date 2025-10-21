@@ -18,13 +18,13 @@ public class CachingBreedFetcher implements BreedFetcher {
     private final Map<String, List<String>> cache = new HashMap<>();
     private int callsMade = 0;
 
-    public CachingBreedFetcher(BreedFetcher fetcher, BreedFetcher delegate) {
+    public CachingBreedFetcher(BreedFetcher fetcher) {
 
         this.delegate = Objects.requireNonNull(fetcher);
     }
 
     @Override
-    public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
+    public List<String> getSubBreeds(String breed) throws BreedFetcher.BreedNotFoundException {
         if (breed == null) throw new IllegalArgumentException("breed is null");
         String key = breed.trim().toLowerCase(Locale.ROOT);
 
